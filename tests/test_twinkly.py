@@ -9,7 +9,7 @@ from halidayshow import output, twinkly
 TOKEN = base64.b64encode(b"\x01\x02\x03\x04\x05\x06\x07\x08").decode()
 
 
-def fake_twinkly(leds=300, profile="RGB", firmware="2.8.18"):
+def fake_twinkly(leds=300, profile="RGB", firmware="2.8.18", strings=None):
     seen = {"mode": "movie", "calls": []}
 
     def authed(request):
@@ -40,7 +40,15 @@ def fake_twinkly(leds=300, profile="RGB", firmware="2.8.18"):
             seen["calls"].append(f"mode {seen['mode']}")
         return web.json_response({"mode": seen["mode"], "code": 1000})
 
+    async def config(request):
+        authed(request)
+        lengths = strings or [leds]
+        firsts = [sum(lengths[:n]) for n in range(len(lengths))]
+        return web.json_response({"strings": [{"first_led_id": f, "length": n} for f, n in zip(firsts, lengths)],
+                                  "code": 1000})
+
     app = web.Application()
+    app.router.add_get("/xled/v1/led/config", config)
     app.router.add_get("/xled/v1/gestalt", gestalt)
     app.router.add_get("/xled/v1/fw/version", version)
     app.router.add_post("/xled/v1/login", login)
@@ -89,6 +97,36 @@ async def test_light_is_switched_to_realtime_and_put_back(aiohttp_server, monkey
     assert seen["calls"][-1] == "mode movie"  # back to what it was playing
 
 
+def test_second_string_is_flipped():
+    leds = lambda *ns: b"".join(bytes([n, n, n]) for n in ns)
+    assert twinkly.flip_second(leds(1, 2, 3, 4, 5), [3, 2]) == leds(1, 2, 3, 5, 4)
+    assert twinkly.flip_second(leds(1, 2, 3, 4, 5, 6), [2, 2, 2]) == leds(1, 2, 4, 3, 5, 6)
+    # No layout from the light: its two halves.
+    assert twinkly.flip_second(leds(1, 2, 3, 4), []) == leds(1, 2, 4, 3)
+    # A light set shorter than the strings: what's there is still flipped in place.
+    assert twinkly.flip_second(leds(1, 2, 3, 4), [3, 3]) == leds(1, 2, 3, 4)
+    assert twinkly.flip_second(leds(1, 2, 3, 4, 5), [3, 3]) == leds(1, 2, 3, 5, 4)
+
+
+async def test_second_string_reversed_on_the_wire(aiohttp_server, monkeypatch):
+    app, seen = fake_twinkly(leds=4, strings=[2, 2])
+    server = await aiohttp_server(app, host="127.0.0.1")
+    monkeypatch.setattr(twinkly, "HTTP_PORT", server.port)
+    out = output.Output.__new__(output.Output)
+    out.sock, out.devices, out.universes, out._task, out.ha, out.calls = FakeSock(), {}, {}, None, None, set()
+    dev = out.claim("127.0.0.1", 4, protocol="twinkly", flip_second=True)
+    await asyncio.wait(set(out.calls))
+    assert dev.strings == [2, 2]
+    dev.update(bytes([1, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4, 4]))
+    dev.tick(time.monotonic())
+    (payload, _), = out.sock.sent
+    assert payload[12:] == bytes([1, 1, 1, 2, 2, 2, 4, 4, 4, 3, 3, 3])
+    # Turning it off starts the light afresh, in plain order.
+    assert out.claim("127.0.0.1", 4, protocol="twinkly") is not dev
+    out.release("127.0.0.1")
+    await asyncio.wait(set(out.calls))
+
+
 async def test_info_endpoint(aiohttp_client, aiohttp_server, tmp_path, monkeypatch):
     from halidayshow import server as srv
     app, _ = fake_twinkly(leds=250)
@@ -101,6 +139,12 @@ async def test_info_endpoint(aiohttp_client, aiohttp_server, tmp_path, monkeypat
                                                    "protocol": "standard", "gradient": True}])
     d, = await resp.json()
     assert (d["kind"], d["protocol"], d["gradient"]) == ("twinkly", "twinkly", False)
+    assert "flip_second" not in d  # saved only when on
+    resp = await client.put("/api/devices", json=[{"kind": "twinkly", "ip": "127.0.0.1", "segments": 250,
+                                                   "flip_second": True},
+                                                  {"kind": "wled", "ip": "127.0.0.2", "segments": 10, "flip_second": True}])
+    tw, wl = await resp.json()
+    assert tw["flip_second"] is True and "flip_second" not in wl
     await fake.close()
     assert (await client.post("/api/twinkly/info", json={"ip": "127.0.0.1"})).status == 502
     assert (await client.post("/api/twinkly/info", json={"ip": "x"})).status == 400

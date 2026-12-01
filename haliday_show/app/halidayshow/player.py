@@ -93,7 +93,8 @@ class Player:
                 self.output.claim(address(d), segments, reverse=d.get("reverse", False),
                                   gradient=d.get("gradient", False),
                                   protocol=d.get("protocol", "standard"),
-                                  brightness=d.get("brightness", 100))
+                                  brightness=d.get("brightness", 100),
+                                  flip_second=d.get("flip_second", False))
                 claimed.add(address(d))
         for ip in set(self.output.devices) - claimed:
             self.output.release(ip)

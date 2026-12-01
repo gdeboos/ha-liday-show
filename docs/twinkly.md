@@ -7,8 +7,8 @@ request, until it's been tried on a real Twinkly.
 
 ## Saved devices
 
-`"kind": "twinkly"`, `protocol: "twinkly"`, `ip`, `segments` (= LEDs, up to 1000). Nothing else is
-saved: RGB or RGBW and the firmware version are read from the light each time it's claimed.
+`"kind": "twinkly"`, `protocol: "twinkly"`, `ip`, `segments` (= LEDs, up to 1000), and
+`flip_second: true` only when **Second string reversed** is ticked (0.2.524). Nothing else is saved: RGB or RGBW and the firmware version are read from the light each time it's claimed.
 
 ## Setting up (HTTP, port 80)
 
@@ -22,6 +22,10 @@ saved: RGB or RGBW and the firmware version are read from the light each time it
 - Calls run one at a time in the background (`output.Calls`, shared with HA lights); frames wait until
   the light is in realtime mode. The login is renewed after 3 hours (it lasts about 4).
 
+- With `flip_second`, `GET /xled/v1/led/config` (after login) gives `strings: [{first_led_id, length}]`;
+  every second string (2nd, 4th, …) is flipped just before packets go out, after **Reverse**. If the
+  light doesn't answer, its two halves are used.
+
 ## Frames (UDP 7777)
 
 - v3: `0x03`, the 8-byte token (the base64 login token decoded), `00 00`, fragment number, then up to 900
@@ -34,6 +38,13 @@ saved: RGB or RGBW and the firmware version are read from the light each time it
 
 Only against a fake Twinkly (HTTP on 127.0.0.1:80, UDP 7777): adding by IP filled in 400 LEDs; Test logged
 in, switched to `rt`, sent two v3 fragments a frame with the token, and stopping set `movie` back.
+
+## From users
+
+- First real report (issue #565, Nov 2026, a two-string set): stalled part-way through Check segments
+  until Home Assistant's own Twinkly integration was disabled (it logs in too, which likely replaces our
+  token and drops realtime mode). Once that was off it worked, but the second string counted from the
+  other end, so **Reverse** fixed only one half; hence `flip_second`. Not yet confirmed on their set.
 
 ## Open questions
 

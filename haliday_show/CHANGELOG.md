@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.524
+
+- **New for Twinkly: Second string reversed.** On a set of two strings where one runs the wrong way
+  (the **Test** dot goes backwards along one string only), open the light's window and tick **Second
+  string reversed**. Use **Reverse** as well if the whole light still starts from the wrong end.
+- **Twinkly lights that stall part-way:** the guide now says to turn off Home Assistant's own Twinkly
+  integration while you use the light here, as it knocks the light out of the mode shows use.
+
 ## 0.2.523
 
 - **Fixed: Home Assistant no longer warns about HA-liday Show's folders every few hours.** The app now

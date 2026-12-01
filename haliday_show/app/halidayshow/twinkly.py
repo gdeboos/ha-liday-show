@@ -91,6 +91,14 @@ class Twinkly:
         self.header, self.token = header, token
         await self._request("POST", "/verify", {"challenge-response": answer})
 
+    async def strings(self) -> list[int]:
+        """How many LEDs are on each of the controller's strings, in order; empty if it doesn't say."""
+        try:
+            got = (await self._request("GET", "/led/config")).get("strings") or []
+            return [int(s["length"]) for s in got if int(s["length"]) > 0]
+        except (TwinklyError, KeyError, TypeError, ValueError, AttributeError):
+            return []
+
     async def mode(self) -> str:
         return str((await self._request("GET", "/led/mode")).get("mode") or "movie")
 
@@ -100,6 +108,22 @@ class Twinkly:
 
 async def fetch(ip: str) -> dict:
     return await Twinkly(ip).info()
+
+
+def flip_second(rgb: bytes, strings: list[int]) -> bytes:
+    """Every second string (2nd, 4th, ...) the other way round, for sets whose strings run out from the
+    controller in opposite directions. With no string layout from the light, its two halves are used."""
+    leds = len(rgb) // 3
+    if len(strings) < 2:
+        strings = [leds - leds // 2, leds // 2]
+    out, at = bytearray(), 0
+    for n, length in enumerate(strings):
+        part = rgb[at * 3: (at + length) * 3]
+        if n % 2:
+            part = b"".join(part[i: i + 3] for i in range(len(part) - 3, -1, -3))
+        out += part
+        at += length
+    return bytes(out + rgb[at * 3:])
 
 
 def is_v3(firmware: str) -> bool:

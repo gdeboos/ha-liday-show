@@ -21,7 +21,9 @@ warnings are kept in memory only, never written anywhere, and start afresh when 
 | Test only turns a Govee light on | Change **Protocol** on the Devices tab and test again. |
 | Only the first part of a Govee light lights up | Some Govee lights only accept a few segments in realtime mode. The 30 m Christmas String Lights 2 (H70C5) stops at 44 bulbs. **Whole light (one colour)** lights the whole string, one colour at a time. Run from a WLED controller, every bulb lights: see [Moving a Govee light to WLED](lights.md#moving-a-govee-light-to-wled). |
 | A Home Assistant light lags behind the music | They change at most 4 times a second (a switch once a second), so fast effects look steppy. Use fades, colour changes and pulses on them. |
-| A Twinkly light doesn't light | Twinkly support is experimental and hasn't been tried on a real Twinkly yet. Please say what happens on GitHub. |
+| A Twinkly light doesn't light | Twinkly support is experimental. Please say what happens on GitHub. |
+| A Twinkly light stalls part-way | Turn off Home Assistant's own Twinkly integration while you use it (see [Twinkly lights](lights.md#twinkly-lights-experimental)). |
+| One of a Twinkly's two strings runs backwards | Tick **Second string reversed** in the light's window. |
 | Effects run from the wrong end | Turn on **Reverse** on the Devices tab. |
 | Lights run ahead of or behind the music | In the browser, adjust **Light offset** under **Setup → Speakers**. On a speaker, adjust its **Delay ms** in the same place. |
 | A speaker can't be added | The test shows Home Assistant's reason. Some integrations can't play files from the media folder; use another media player for the song. |
