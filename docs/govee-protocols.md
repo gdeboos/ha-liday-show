@@ -95,6 +95,12 @@ mode, tested from the packet lab:
     pictures, one per half, or a different kind); only a Bluetooth capture of the app on the H70D1 will
     show what. Not yet tried: the 20 m H70D2, the window sweeps on the icicles.
 
+- **H705C** (45 m Permanent Outdoor Lights, 1st gen; not on Govee's LAN list): a user's report, issue
+  #566 (Nov 2026), nine strands on the factory controller. On Realtime they only turned on; **Whole
+  light (one colour)** worked. Since 0.2.525 the model list marks it limited and starts new H705C lights
+  on `whole`. Unknown: whether the H705A/B (same family, on the LAN list) behave the same, and whether
+  razer just needs a different enable on these.
+
 Govee's product data (SignalRGB's copy) marks **none** of the 54 Scene Stage models as
 realtime-capable, including the Permanent Outdoor Lights Pro (H706A/B/C) that do work (owner's, and
 signalrgb-govee's 60/90/108 LEDs). Since 0.2.82 that flag isn't used at all: `static/models.json` is our

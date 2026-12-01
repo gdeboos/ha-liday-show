@@ -1271,7 +1271,10 @@
 },
 {
 "sku": "H705C",
-"name": "45m Permanent Outdoor Lights"
+"name": "45m Permanent Outdoor Lights",
+"status": "limited",
+"protocol": "whole",
+"note": "Reported not to answer Realtime (it just turns on). Whole light (one colour) works, one colour at a time."
 },
 {
 "sku": "H705D",
