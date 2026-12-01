@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.526
+
+- **Fixed: the app no longer fails to start when another app already uses port 8099.** Home Assistant
+  now picks a free port for HA-liday Show itself. You don't need to do anything: the sidebar panel and
+  the HA-liday Show integration follow it. If you ever add the integration by hand, the port is in
+  the app's **Log** (*on port …*).
+
 ## 0.2.525
 
 - **Govee H705C (45 m Permanent Outdoor Lights):** a new one now starts on **Whole light (one colour)**,
