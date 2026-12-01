@@ -262,7 +262,8 @@ picks up the change straight away, so you don't need to press **Test** again aft
 
 ### Test only turns the light on?
 
-Not every Govee light has a realtime mode. Change **Protocol** and press **Test** again:
+Not every Govee light has a realtime mode. Change **Protocol** and press **Test** again. (The 45 m
+Permanent Outdoor Lights, H705C, is one of these: a new one starts on **Whole light (one colour)**.)
 
 | Protocol | When to use it |
 | --- | --- |

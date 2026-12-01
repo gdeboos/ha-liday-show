@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.525
+
+- **Govee H705C (45 m Permanent Outdoor Lights):** a new one now starts on **Whole light (one colour)**,
+  as Realtime only turns it on. Its model shows **⚠ limited** with a note saying why. Lights you've
+  already added keep their settings.
+
 ## 0.2.524
 
 - **New for Twinkly: Second string reversed.** On a set of two strings where one runs the wrong way
