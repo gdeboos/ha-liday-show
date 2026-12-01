@@ -22,9 +22,9 @@ def test_model_list_is_well_formed():
     h70c5 = by_sku["H70C5"]
     assert ("protocol" not in h70c5, h70c5["segments"], h70c5["bulbs"], h70c5["reach"]) == (True, 44, 300, 44)
     assert not any("Thermo" in m["name"] or "Purifier" in m["name"] for m in models)
-    # Every model tested on real lights is on Govee's list of lights with LAN control, and so are newer
-    # ones the first list lacked (R models included).
-    assert all(m.get("lan") for m in models if m.get("status"))
+    # Models tested on real lights are on Govee's list of lights with LAN control, and so are newer
+    # ones the first list lacked (R models included). The H705C isn't on it but answers over the LAN (#566).
+    assert all(m.get("lan") for m in models if m.get("status") and m["sku"] != "H705C")
     assert by_sku["H3A51"]["lan"] and by_sku["R1310"]["lan"] and "status" not in by_sku["H80C5"]
 
 
