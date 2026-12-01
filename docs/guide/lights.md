@@ -29,6 +29,7 @@ else on the line (or **Edit**) to open the light's window, which has all its set
 | Bulbs | Govee only: the real number of bulbs, so the House view draws each one. Leave blank to draw 4 per segment. On other lights the House view draws one bulb per LED. |
 | Brightness % | Caps the light in every show, handy when one string is much brighter than the rest. It applies straight away, to previews too, without re-saving shows. |
 | Reverse | Turn it on if effects run from the wrong end. |
+| Second string reversed | Twinkly only: for a set of two strings where one runs the wrong way (see [Twinkly lights](#twinkly-lights-experimental)). |
 | Blend | Govee only: asks the light to blend smoothly between neighbouring segments. |
 | Protocol | Govee only: how colours are sent (see [Govee lights](#govee-lights)). Other kinds show how they're driven, such as **DDP** or **E1.31**. |
 
@@ -306,9 +307,18 @@ split it into **parts** like any other light.
 
 During a show HA-liday Show switches the light into Twinkly's realtime mode and sets every LED itself; when
 the show or a test ends, the light goes back to what it was playing. Twinkly doesn't officially support
-this mode, and it hasn't been tried on a real Twinkly yet, so press **Test** first: a rainbow with a
-white dot should run along the whole light. If nothing happens, or the colours are wrong, say so on
-GitHub.
+this mode, so press **Test** first: a rainbow with a white dot should run along the whole light. If
+nothing happens, or the colours are wrong, say so on GitHub.
+
+**If you have Home Assistant's own Twinkly integration**, turn it off while you use the light here
+(**Settings → Devices & services → Twinkly**, then **⋮ → Disable**). It talks to the light too, which
+throws it out of realtime mode, so the light stalls part-way through a show or a test.
+
+**A set of two strings** (two strings from one controller) may count its LEDs out from the controller
+along both strings. Hung end to end, one string then runs the wrong way: **Test**'s white dot goes
+the right way along one string and backwards along the other, and **Reverse** only fixes one of them.
+Open the light's window and tick **Second string reversed**. Then use **Reverse** if the whole light
+still runs from the wrong end.
 
 ## Putting lights in order
 

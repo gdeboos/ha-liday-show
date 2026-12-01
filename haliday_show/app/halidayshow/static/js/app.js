@@ -1769,6 +1769,8 @@ function lightFields(d) {
     cell(seasonControls(d), "Seasons", isAway(d) ? "Packed away just now: nothing is sent to it. Switch its season to <b>Out</b> under <b>Seasons</b> below the list."
       : "Tick the seasons it's put up for. None ticked: all year.");
     if (!isHa(d) && !grid && !shaped) cell(input("checkbox", "reverse"), "Reverse", "Turn on if Test's white dot runs the wrong way.");
+    if (d.kind === "twinkly") cell(input("checkbox", "flip_second"), "Second string reversed",
+      "For a set of two strings: turn on if <b>Test</b>'s white dot runs the right way along one string but backwards along the other.");
     if (!wled) cell(input("checkbox", "gradient"), "Blend", "Ask the light to blend between segments.");
     if (wled) {
       const how = document.createElement("span");

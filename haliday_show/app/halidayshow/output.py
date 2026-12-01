@@ -424,8 +424,10 @@ class TwinklyDevice(Calls, DdpDevice):
     """A Twinkly light (experimental). Over HTTP: log in, note its mode, switch to realtime; then frames
     go to UDP 7777 with the login token; when it's let go, its mode is put back."""
 
-    def __init__(self, ip: str, segments: int, sock: socket.socket, *, tasks=None, **kwargs):
+    def __init__(self, ip: str, segments: int, sock: socket.socket, *, tasks=None, flip_second=False, **kwargs):
         super().__init__(ip, segments, sock, **kwargs)
+        self.flip_second = flip_second
+        self.strings: list[int] = []  # LEDs on each of the controller's strings
         self.tasks = tasks if tasks is not None else set()
         self.keepalive = TWINKLY_RESEND_S
         self.client = twinkly.Twinkly(self.ip)
@@ -449,6 +451,8 @@ class TwinklyDevice(Calls, DdpDevice):
         info = await self.client.info()
         self.rgbw, self.v3 = info["rgbw"], twinkly.is_v3(info["firmware"])
         await self._login()
+        if self.flip_second:
+            self.strings = await self.client.strings()
         if self.before is None:
             self.before = await self.client.mode()
         await self.client.set_mode("rt")
@@ -468,8 +472,11 @@ class TwinklyDevice(Calls, DdpDevice):
         if self.before is not None:
             await self.client.set_mode(self.before if self.before != "rt" else "movie")
 
+    def _wired(self, frame: bytes) -> bytes:
+        return twinkly.flip_second(frame, self.strings) if self.flip_second else frame
+
     def packet(self, frame: bytes, previous: bytes | None = None) -> bytes:
-        return twinkly.rt_packets(self.client.token or bytes(8), frame, rgbw=self.rgbw, v3=self.v3)[0]
+        return twinkly.rt_packets(self.client.token or bytes(8), self._wired(frame), rgbw=self.rgbw, v3=self.v3)[0]
 
     def tick(self, now: float):
         if not self.enabled or not self.ready or self.busy:
@@ -481,7 +488,7 @@ class TwinklyDevice(Calls, DdpDevice):
         if frame is None or now - self.last_sent < self.min_interval - RATE_SLACK_S:
             return
         if frame != self.last_frame or now - self.last_sent > self.keepalive:
-            for p in twinkly.rt_packets(self.client.token, frame, rgbw=self.rgbw, v3=self.v3):
+            for p in twinkly.rt_packets(self.client.token, self._wired(frame), rgbw=self.rgbw, v3=self.v3):
                 self._send(p)
             self.last_frame, self.last_sent = frame, now
         self.pending = None
@@ -489,8 +496,9 @@ class TwinklyDevice(Calls, DdpDevice):
 
 def make_device(ip: str, segments: int, sock: socket.socket, *, universes=None, ha=None, tasks=None,
                 budget=None, **kwargs) -> OutputDevice:
+    flip_second = kwargs.pop("flip_second", False)
     if kwargs.get("protocol") == "twinkly":
-        return TwinklyDevice(ip, segments, sock, tasks=tasks, **kwargs)
+        return TwinklyDevice(ip, segments, sock, tasks=tasks, flip_second=flip_second, **kwargs)
     if kwargs.get("protocol") in ("ha_light", "ha_switch"):
         return HaDevice(ip, segments, sock, ha=ha, tasks=tasks, budget=budget, **kwargs)
     if kwargs.get("protocol") == "e131":
@@ -524,10 +532,14 @@ class Output:
         self.sock.close()
 
     def claim(self, ip: str, segments: int, *, reverse=False, gradient=False,
-              protocol="standard", brightness=100) -> OutputDevice:
+              protocol="standard", brightness=100, flip_second=False) -> OutputDevice:
         dev = self.devices.get(ip)
         if dev:
             dev.brightness = brightness  # takes effect from the next frame, no need to restart
+        flip_second = flip_second and protocol == "twinkly"
+        if dev and getattr(dev, "flip_second", False) != flip_second:
+            dev.disable()
+            dev = None
         if dev and dev.segments != segments and (dev.reverse, dev.gradient, dev.protocol) == (reverse, gradient, protocol):
             # Only the length changed: keep realtime mode on rather than switching off and on again.
             dev.segments, dev.pending, dev.last_frame = segments, None, None
@@ -536,7 +548,7 @@ class Output:
                 dev.disable()
             universes = self.universes.setdefault(ip.partition("#")[0], e131.Universes()) if protocol == "e131" else None
             dev = make_device(ip, segments, self.sock, reverse=reverse, gradient=gradient, protocol=protocol,
-                              brightness=brightness, universes=universes,
+                              brightness=brightness, universes=universes, flip_second=flip_second,
                               **(dict(ha=self.ha, tasks=self.calls, budget=self.ha_budget) if protocol.startswith("ha_") else
                                  dict(tasks=self.calls) if protocol == "twinkly" else {}))
             self.devices[ip] = dev
@@ -582,9 +594,9 @@ def test_frame(segments: int, t: float) -> bytes:
 
 async def run_test_pattern(output: Output, ip: str, segments: int, seconds: float = 15,
                            *, reverse=False, gradient=False, protocol="standard", brightness=100,
-                           fps: int = 30):
+                           fps: int = 30, flip_second=False):
     dev = output.claim(ip, segments, reverse=reverse, gradient=gradient, protocol=protocol,
-                       brightness=brightness)
+                       brightness=brightness, flip_second=flip_second)
     # Logged so a light that ignores the pattern can be compared against other tools.
     first = test_frame(segments, 0)
     if dev.realtime:
