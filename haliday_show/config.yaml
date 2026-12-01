@@ -1,5 +1,5 @@
 name: HA-liday Show
-version: "0.2.522"
+version: "0.2.523"
 slug: haliday_show
 description: Music-synchronised light shows for WLED, pixel controllers, Govee, Twinkly and Home Assistant lights (formerly Govee Light Show).
 url: https://github.com/gdeboos/ha-liday-show
@@ -39,5 +39,5 @@ schema:
   public_port: port
 map:
   - media:rw        # songs; uploads go to /media/haliday_show so media players can play them
-  - addon_config:rw # shows, devices and settings (included in backups)
-  - all_addon_configs:ro # read once on first start, to bring data across from Govee Light Show
+  - app_config:rw # shows, devices and settings (included in backups)
+  - all_app_configs:ro # read once on first start, to bring data across from Govee Light Show
