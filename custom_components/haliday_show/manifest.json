@@ -2,7 +2,8 @@
   "domain": "haliday_show",
   "name": "HA-liday Show",
   "after_dependencies": [
-    "frontend"
+    "frontend",
+    "hassio"
   ],
   "codeowners": [
     "@gdeboos"
@@ -18,5 +19,5 @@
   "issue_tracker": "https://github.com/gdeboos/ha-liday-show/issues",
   "requirements": [],
   "single_config_entry": true,
-  "version": "0.2.526"
+  "version": "0.2.527"
 }

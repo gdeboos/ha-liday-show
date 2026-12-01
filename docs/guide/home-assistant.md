@@ -20,7 +20,7 @@ To install it:
    **Discovered**: press **Add**. If it isn't there, press **+ Add integration**, search for
    **HA-liday Show**, keep the address **127.0.0.1** and give the port from the app's **Log** tab
    (the line *HA-liday Show … on port …*). Home Assistant picks a free port for the app, so it's
-   different on every home.
+   different on every home. The integration follows the app if that port ever changes.
 
 Once it's added, the MQTT entities move across to the integration: Home Assistant shows them on an
 **HA-liday Show** device under the integration instead of under MQTT, with the same names. Publishing

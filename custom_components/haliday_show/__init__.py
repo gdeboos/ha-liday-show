@@ -17,7 +17,7 @@ from homeassistant.loader import async_get_integration
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
 from .client import BadPassword, CannotConnect, CommandFailed, HalidayClient, TooOld
-from .const import DEVICE_ID, DOMAIN, EVENT_SIGNAL, registry_entries
+from .const import APP_SLUG, DEVICE_ID, DOMAIN, EVENT_SIGNAL, LOCAL_HOSTS, registry_entries
 from .frontend import async_setup_frontend
 from .services import async_setup_services
 
@@ -46,6 +46,7 @@ type HalidayConfigEntry = ConfigEntry[HalidayData]
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: HalidayConfigEntry) -> bool:
+    await _follow_app_port(hass, entry)
     client = HalidayClient(async_get_clientsession(hass), entry.data[CONF_HOST], entry.data[CONF_PORT],
                            entry.data.get(CONF_PASSWORD))
 
@@ -92,6 +93,35 @@ async def async_setup_entry(hass: HomeAssistant, entry: HalidayConfigEntry) -> b
 
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     return True
+
+
+async def _follow_app_port(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    """The app's port is picked by the Supervisor (0.2.526 on), so it isn't 8099 any more and can change.
+
+    The app announces it through discovery, but that doesn't always reach an entry that's already set up,
+    so ask the Supervisor for it ourselves whenever the entry points at this machine."""
+    if entry.data.get(CONF_HOST) not in LOCAL_HOSTS or "hassio" not in hass.config.components:
+        return
+    try:
+        from homeassistant.components.hassio import get_supervisor_client
+        port = await app_port(get_supervisor_client(hass))
+    except Exception as err:  # noqa: BLE001 - an older Home Assistant or Supervisor: keep the saved port
+        _LOGGER.debug("couldn't ask the Supervisor for HA-liday Show's port: %s", err)
+        return
+    if port and port != entry.data.get(CONF_PORT):
+        _LOGGER.info("HA-liday Show moved to port %s (was %s)", port, entry.data.get(CONF_PORT))
+        hass.config_entries.async_update_entry(entry, data={**entry.data, CONF_PORT: port})
+
+
+async def app_port(supervisor) -> int | None:
+    """The installed HA-liday Show app's port, from the Supervisor (its slug starts with the store's id)."""
+    apps = [a for a in await supervisor.addons.list() if a.slug == APP_SLUG or a.slug.endswith("_" + APP_SLUG)]
+    apps.sort(key=lambda a: str(a.state) != "started")  # a running one first, if there are several
+    for app in apps:
+        port = (await supervisor.addons.addon_info(app.slug)).ingress_port
+        if isinstance(port, int) and 0 < port < 65536:
+            return port
+    return None
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: HalidayConfigEntry) -> bool:

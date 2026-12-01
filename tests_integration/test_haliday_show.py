@@ -1,9 +1,11 @@
 import asyncio
+from types import SimpleNamespace
+from unittest.mock import patch
 
 import pytest
 from aiohttp.test_utils import TestServer
 
-from homeassistant.config_entries import SOURCE_HASSIO, SOURCE_USER
+from homeassistant.config_entries import SOURCE_HASSIO, SOURCE_USER, ConfigEntryState
 from homeassistant.const import CONF_HOST, CONF_PORT
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
@@ -11,6 +13,7 @@ from homeassistant.helpers import device_registry as dr, entity_registry as er
 from homeassistant.helpers.service_info.hassio import HassioServiceInfo
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
+from custom_components.haliday_show import app_port
 from custom_components.haliday_show.const import DOMAIN
 from halidayshow import server as app_server
 
@@ -64,6 +67,40 @@ async def test_found_by_the_supervisor(hass: HomeAssistant, app) -> None:
     assert result["step_id"] == "hassio_confirm"
     result = await hass.config_entries.flow.async_configure(result["flow_id"], {})
     assert result["type"] is FlowResultType.CREATE_ENTRY
+
+
+class _FakeSupervisor:
+    """Just the part of the Supervisor's client the integration asks for the app's port."""
+
+    def __init__(self, apps: dict):
+        self.apps = apps  # slug -> (state, ingress port)
+        self.addons = self
+
+    async def list(self):
+        return [SimpleNamespace(slug=slug, state=state) for slug, (state, _) in self.apps.items()]
+
+    async def addon_info(self, slug):
+        return SimpleNamespace(ingress_port=self.apps[slug][1])
+
+
+async def test_follows_the_app_to_its_new_port(hass: HomeAssistant, app) -> None:
+    """Set up on 8099 before 0.2.526: the Supervisor now picks the app's port, and the entry follows it."""
+    hass.config.components.add("hassio")
+    fake = _FakeSupervisor({"core_mosquitto": ("started", 1883), "5aa48a95_haliday_show": ("started", app.port)})
+    entry = MockConfigEntry(domain=DOMAIN, unique_id=DOMAIN, data={CONF_HOST: "127.0.0.1", CONF_PORT: 8099})
+    entry.add_to_hass(hass)
+    with patch("homeassistant.components.hassio.get_supervisor_client", return_value=fake):
+        assert await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done()
+    assert entry.data[CONF_PORT] == app.port
+    assert entry.state is ConfigEntryState.LOADED
+
+
+async def test_app_port_prefers_a_running_app() -> None:
+    fake = _FakeSupervisor({"local_haliday_show": ("stopped", 111), "5aa48a95_haliday_show": ("started", 222),
+                            "other_app": ("started", 333)})
+    assert await app_port(fake) == 222
+    assert await app_port(_FakeSupervisor({"other_app": ("started", 333)})) is None
 
 
 async def test_entities_keep_the_mqtt_names_and_work(hass: HomeAssistant, app) -> None:
