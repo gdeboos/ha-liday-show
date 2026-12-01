@@ -1,7 +1,7 @@
 """One-time import from the add-on's old name (Govee Light Show, slug govee_show).
 
 A new slug is a new add-on to Home Assistant, with its own empty config folder. On first
-start we copy the old add-on's saved data across (read-only map all_addon_configs), copy its
+start we copy the old add-on's saved data across (read-only map all_app_configs), copy its
 uploaded songs to the new media folder, and point shows at the copied songs. Nothing old is
 changed or deleted, so the old add-on still works until the owner removes it.
 """
@@ -24,7 +24,9 @@ OLD_SLUG = "govee_show"
 NEW_SLUG = "haliday_show"
 MARKER = ".imported.json"
 OLD_MQTT_CLEARED = ".old-mqtt-cleared"
-ADDON_CONFIGS = Path(os.environ.get("HALIDAY_SHOW_ADDON_CONFIGS", "/addon_configs"))
+# all_app_configs mounts at /app_configs; the old all_addon_configs name mounted at /addon_configs.
+ADDON_CONFIGS = Path(os.environ.get("HALIDAY_SHOW_ADDON_CONFIGS") or (
+    "/app_configs" if Path("/app_configs").is_dir() else "/addon_configs"))
 
 
 def _has_data(config_dir: Path) -> bool:

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.523
+
+- **Fixed: Home Assistant no longer warns about HA-liday Show's folders every few hours.** The app now
+  asks for its config folder using Home Assistant's new "app" names, so the Supervisor's warning about
+  old names stops. Your shows, lights and settings stay exactly where they are.
+
 ## 0.2.522
 
 - **Fixed: recording a video no longer silences the music on your phone.** On Android (and Chrome or

@@ -1,6 +1,6 @@
 """Devices, shows and settings live in the add-on config folder; songs in /media.
 
-/config is the add-on's own folder (addon_config:rw), so it is included in Home
+/config is the add-on's own folder (app_config:rw), so it is included in Home
 Assistant backups. Uploaded songs go to /media/haliday_show so Home Assistant media
 players can play them through the media source.
 """

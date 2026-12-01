@@ -33,7 +33,7 @@ warnings are kept in memory only, never written anywhere, and start afresh when 
 
 Shows, scenes, devices and their groups, palettes, your presets, playlists, the schedule and
 building blocks, each song's beats, parts, notes and marks, your song folders, the Music editor's
-drafts, the house photo, the public page's own picture and settings live in the app's config folder (`/addon_configs/<slug>_haliday_show/`), so
+drafts, the house photo, the public page's own picture and settings live in the app's config folder (`/app_configs/<slug>_haliday_show/`, or `/addon_configs/…` on older Home Assistant), so
 they are included in Home Assistant backups. Uploaded songs go to `/media/haliday_show/` (samples to its
 `Samples` folder) so media
 players can play them. The editor layout, the editing speaker, the song volume, the Show player's light offset,

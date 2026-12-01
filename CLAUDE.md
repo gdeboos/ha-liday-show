@@ -116,6 +116,7 @@ data to `~/haliday-show/`). User guide: `docs/guide/without-home-assistant.md`.
 - Comments are sparse and explain why. Match the surrounding code.
 - Home Assistant renamed add-ons to **apps** in 2026.2 (**Settings → Apps**, **App store**). Say "app"
   in anything users read, or "HA-liday Show" where Docker and pipx installs are meant too. Names in
-  code and config (`addon_config`, `/addons`, the `addon` in Supervisor API paths) stay as they are.
+  code (the `addon` in Supervisor API paths, `/addons`) stay as they are, but `config.yaml`'s map uses the
+  new `app_config` / `all_app_configs` names (Supervisor warns about the old ones since 2026.07).
 - Writing for users (the guide, CHANGELOG.md, UI text): plain British English ("colour"), second
   person, bold for on-screen names (**Save**, **Setup → Devices**), no jargon.

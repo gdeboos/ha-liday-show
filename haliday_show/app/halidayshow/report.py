@@ -86,7 +86,7 @@ _TLDS = ("com|net|org|io|dev|app|uk|co|local|lan|home|internal|arpa|de|nl|fr|eu|
 _PATTERNS = [
     (re.compile(r"https?://[^\s\"'<>)]+"), "<address>"),
     (re.compile(r"\b(?:[a-z0-9-]+\.)+(?:" + _TLDS + r")(?::\d+)?\b(?!\.\w)", re.IGNORECASE), "<address>"),
-    (re.compile(r"/(?:config|media|homeassistant|share|addon_configs|data)/[^\s\"'<>]*"), "<path>"),
+    (re.compile(r"/(?:config|media|homeassistant|share|addon_configs|app_configs|data)/[^\s\"'<>]*"), "<path>"),
     (re.compile(r"[\w.+-]+@[\w-]+\.[\w.-]+"), "<email>"),
     (re.compile(r"\b(?:[0-9A-Fa-f]{2}[:-]){5,7}[0-9A-Fa-f]{2}\b"), "<device>"),
     (re.compile(r"\b(?:\d{1,3}\.){3}\d{1,3}\b"), "<ip>"),
