@@ -23,6 +23,7 @@ warnings are kept in memory only, never written anywhere, and start afresh when 
 | Only the first part of a Govee light lights up | Some Govee lights only accept a few segments in realtime mode. The 30 m Christmas String Lights 2 (H70C5) stops at 44 bulbs. **Whole light (one colour)** lights the whole string, one colour at a time. Run from a WLED controller, every bulb lights: see [Moving a Govee light to WLED](lights.md#moving-a-govee-light-to-wled). |
 | A Home Assistant light lags behind the music | They change at most 4 times a second (a switch once a second), so fast effects look steppy. Use fades, colour changes and pulses on them. |
 | A Twinkly light doesn't light | Twinkly support is experimental. Please say what happens on GitHub. |
+| The integration says *Cannot connect to host 127.0.0.1:8099* | Update the integration to 0.2.527 or later in **Settings → Marketplace**, then restart Home Assistant. It then finds the app's new port by itself. |
 | A Twinkly light stalls part-way | Turn off Home Assistant's own Twinkly integration while you use it (see [Twinkly lights](lights.md#twinkly-lights-experimental)). |
 | One of a Twinkly's two strings runs backwards | Tick **Second string reversed** in the light's window. |
 | Effects run from the wrong end | Turn on **Reverse** on the Devices tab. |

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.527
+
+- **Fixed: the HA-liday Show integration stopped working after 0.2.526** (*Failed setup, will retry …
+  Cannot connect to host 127.0.0.1:8099*). It was still looking for the app on its old port. It now
+  asks Home Assistant where the app is each time it starts, so it follows the new port by itself.
+  Update the integration (**Settings → Marketplace**), then restart Home Assistant.
+
 ## 0.2.526
 
 - **Fixed: the app no longer fails to start when another app already uses port 8099.** Home Assistant
