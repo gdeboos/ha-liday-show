@@ -14,6 +14,7 @@ warnings are kept in memory only, never written anywhere, and start afresh when 
 
 | Problem | Try |
 | --- | --- |
+| The app won't start and its **Log** says a port is already used | Home Assistant gives HA-liday Show a free port when it first starts, so another app has taken it since: stop that app or change its port. On Docker or pipx, set `HALIDAY_SHOW_PORT` to a free one. If it's the public page's port, change **public_port** on the app's **Configuration** tab. |
 | Scan finds no WLED strips | Check they're switched on and on the same network. Add the strip by IP instead (it's on the WLED app's **Info** page). |
 | Only part of a WLED strip lights up | In WLED, open **Config → Sync Interfaces** and untick **Use main segment only**. |
 | A pixel controller doesn't light | For DDP, check DDP is switched on in the controller's settings. For E1.31, check it takes E1.31 as **unicast** and that **universe** and **channel** in the light's window match the controller's set-up. Then check **LEDs** matches the number on the string. |

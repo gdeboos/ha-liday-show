@@ -2,7 +2,7 @@
 
 The integration reads one snapshot of everything its entities show, and is pushed a fresh one over a
 websocket whenever it changes. Commands go through POST /api/integration/command. Home Assistant reaches
-the app at 127.0.0.1:8099 (the app is on the host network), so the "this machine" rule in
+the app at 127.0.0.1 on its ingress port (the app is on the host network), so the "this machine" rule in
 server.ingress_only lets it in; Docker and pipx installs elsewhere use the password.
 
 When the integration is set up it claims Home Assistant's entities: the MQTT bridge withdraws its

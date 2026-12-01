@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "HA-liday Show",
-        "description": "Where HA-liday Show runs. On the Home Assistant app, keep 127.0.0.1 and 8099. For Docker or pipx, give that computer's address and port, and the password you set with HALIDAY_SHOW_PASSWORD (if any).",
+        "description": "Where HA-liday Show runs. On the Home Assistant app it is usually found for you; to add it by hand, keep 127.0.0.1 and use the port in the app's Log, after on port. For Docker or pipx, give that computer's address and port, and the password you set with HALIDAY_SHOW_PASSWORD (if any).",
         "data": {
           "host": "Address",
           "port": "Port",
