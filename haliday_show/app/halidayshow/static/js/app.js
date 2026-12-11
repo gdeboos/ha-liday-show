@@ -1771,6 +1771,8 @@ function lightFields(d) {
     if (!isHa(d) && !grid && !shaped) cell(input("checkbox", "reverse"), "Reverse", "Turn on if Test's white dot runs the wrong way.");
     if (d.kind === "twinkly") cell(input("checkbox", "flip_second"), "Second string reversed",
       "For a set of two strings: turn on if <b>Test</b>'s white dot runs the right way along one string but backwards along the other.");
+    if (d.kind === "twinkly") cell(input("checkbox", "swap_strings"), "Strings swapped",
+      "For a set of two strings: turn on if <b>Test</b>'s white dot starts on the string you want it to finish on.");
     if (!wled) cell(input("checkbox", "gradient"), "Blend", "Ask the light to blend between segments.");
     if (wled) {
       const how = document.createElement("span");

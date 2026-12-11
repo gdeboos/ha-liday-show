@@ -30,6 +30,7 @@ else on the line (or **Edit**) to open the light's window, which has all its set
 | Brightness % | Caps the light in every show, handy when one string is much brighter than the rest. It applies straight away, to previews too, without re-saving shows. |
 | Reverse | Turn it on if effects run from the wrong end. |
 | Second string reversed | Twinkly only: for a set of two strings where one runs the wrong way (see [Twinkly lights](#twinkly-lights-experimental)). |
+| Strings swapped | Twinkly only: for a set of two strings where effects start on the wrong string (see [Twinkly lights](#twinkly-lights-experimental)). |
 | Blend | Govee only: asks the light to blend smoothly between neighbouring segments. |
 | Protocol | Govee only: how colours are sent (see [Govee lights](#govee-lights)). Other kinds show how they're driven, such as **DDP** or **E1.31**. |
 
@@ -320,6 +321,9 @@ along both strings. Hung end to end, one string then runs the wrong way: **Test*
 the right way along one string and backwards along the other, and **Reverse** only fixes one of them.
 Open the light's window and tick **Second string reversed**. Then use **Reverse** if the whole light
 still runs from the wrong end.
+
+If each string now runs the right way but the white dot starts on the string you want it to finish
+on, tick **Strings swapped**. The strings change places and each keeps its own direction.
 
 ## Putting lights in order
 

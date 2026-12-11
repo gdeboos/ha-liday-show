@@ -844,6 +844,8 @@ def _clean_device(d: dict) -> dict:
         extra.update(universe=universe, channel=channel)
     if kind == "twinkly" and d.get("flip_second") is True:
         extra["flip_second"] = True  # saved only when on, so older lights stay as they were
+    if kind == "twinkly" and d.get("swap_strings") is True:
+        extra["swap_strings"] = True
     return {"id": dev_id, "name": str(d.get("name") or ip or dev_id)[:64], "kind": kind,
             "ip": ip, "sku": "" if kind == "wled" else str(d.get("sku", "")), "segments": segments,
             "reverse": bool(d.get("reverse")) and not matrix and not shape, "gradient": kind == "govee" and bool(d.get("gradient")),
@@ -977,7 +979,7 @@ async def test_device(request):
     if app[RUNNER].player.playing or app[RUNNER].playlist:  # stopping lets go of every light, which makes a lit test blink
         await app[RUNNER].stop(keep_scene=True)
     settings = dict(reverse=d["reverse"], gradient=d["gradient"], protocol=d["protocol"], brightness=d["brightness"],
-                    flip_second=d.get("flip_second", False))
+                    flip_second=d.get("flip_second", False), swap_strings=d.get("swap_strings", False))
     # The pre-show check's patterns: the whole light blinking white, or a white bar going from the
     # first segment to the last (Check segments). A Home Assistant light holds still white instead of
     # blinking, as switching a plug on and off every second isn't good for it.
@@ -1052,7 +1054,8 @@ async def preview_device(request):
         live = previews[target] = LivePreview(app[OUTPUT], target)
         tests[target] = live.task
     live.show(rgb, d["segments"], reverse=d["reverse"], gradient=d["gradient"], protocol=d["protocol"],
-              brightness=d["brightness"], flip_second=d.get("flip_second", False))
+              brightness=d["brightness"], flip_second=d.get("flip_second", False),
+              swap_strings=d.get("swap_strings", False))
     return web.json_response({"ok": True})
 
 

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.529
+
+- **New for Twinkly: Strings swapped.** On a set of two strings where effects start on the wrong
+  string, open the light's window under **Setup → Devices** and tick **Strings swapped**. The two
+  strings change places, and each keeps running the way it already does.
+
 ## 0.2.528
 
 - **Fixed: Home Assistant's HA-liday Show entities could stay unavailable until a restart** if the

@@ -126,5 +126,18 @@ def flip_second(rgb: bytes, strings: list[int]) -> bytes:
     return bytes(out + rgb[at * 3:])
 
 
+def swap_strings(rgb: bytes, strings: list[int]) -> bytes:
+    """The strings in the other order, so the light's first bulbs are on its last string: for sets
+    whose wrong string lights first. With no string layout from the light, its two halves are used."""
+    leds = len(rgb) // 3
+    if len(strings) < 2:
+        strings = [leds - leds // 2, leds // 2]
+    parts, at = [], 0
+    for length in reversed(strings):  # the frame's first part goes on the last string
+        parts.append(rgb[at * 3: (at + length) * 3])
+        at += length
+    return b"".join(reversed(parts)) + rgb[at * 3:]
+
+
 def is_v3(firmware: str) -> bool:
     return not firmware or _version(firmware) >= V3_FIRMWARE

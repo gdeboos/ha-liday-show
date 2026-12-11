@@ -27,6 +27,7 @@ warnings are kept in memory only, never written anywhere, and start afresh when 
 | The integration says *Cannot connect to host 127.0.0.1:8099* | Update the integration to 0.2.527 or later in **Settings → Marketplace**, then restart Home Assistant. It then finds the app's new port by itself. |
 | A Twinkly light stalls part-way | Turn off Home Assistant's own Twinkly integration while you use it (see [Twinkly lights](lights.md#twinkly-lights-experimental)). |
 | One of a Twinkly's two strings runs backwards | Tick **Second string reversed** in the light's window. |
+| A Twinkly's effects start on the wrong one of its two strings | Tick **Strings swapped** in the light's window. |
 | Effects run from the wrong end | Turn on **Reverse** on the Devices tab. |
 | Lights run ahead of or behind the music | In the browser, adjust **Light offset** under **Setup → Speakers**. On a speaker, adjust its **Delay ms** in the same place. |
 | A speaker can't be added | The test shows Home Assistant's reason. Some integrations can't play files from the media folder; use another media player for the song. |
