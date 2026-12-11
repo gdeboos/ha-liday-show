@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.530
+
+- **The 480LED Net Lights (H6811) are now marked as limited.** Someone found that in realtime mode
+  they only light about half the net. The editor now warns you before you design a show for the whole
+  net. **Whole light (one colour)** still lights all of it, one colour at a time.
+
 ## 0.2.529
 
 - **New for Twinkly: Strings swapped.** On a set of two strings where effects start on the wrong
