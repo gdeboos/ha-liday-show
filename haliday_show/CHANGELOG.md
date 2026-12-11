@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.531
+
+- **The 100 m Christmas String Lights 2 (H70C9) are now marked as limited.** Someone found that in
+  realtime mode they only light part of the string, as the 30 m version does. The editor now warns you
+  before you design a show for the whole string. **Whole light (one colour)** still lights all of it.
+
 ## 0.2.530
 
 - **The 480LED Net Lights (H6811) are now marked as limited.** Someone found that in realtime mode

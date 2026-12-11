@@ -1504,6 +1504,8 @@
 {
 "sku": "H70C9",
 "name": "100m Christmas String Lights 2",
+"status": "limited",
+"note": "Reported to light only about a third of the string in realtime mode, like the H70C5. Whole light (one colour) lights the whole string, one colour at a time.",
 "lan": true
 },
 {
