@@ -423,6 +423,7 @@ haliday_show/                             The app (config, Dockerfile, docs, cha
   app/halidayshow/mqtt.py                 MQTT discovery entities
   app/halidayshow/integration.py          what the Home Assistant integration talks to (state, websocket, commands)
   app/halidayshow/server.py               HTTP API for the editor; who may connect (ingress or password)
+  app/halidayshow/watchdog.py             Logs what the app was doing if it ever gets stuck
   app/halidayshow/migrate.py              One-time copy of saved data from the old Govee Light Show add-on
   app/halidayshow/ai.py                   Describe it, AI presets, palettes, section notes and the pick of suggested cuts: asks Claude or HA's AI Task
   app/halidayshow/static/                 The editor (plain ES modules, no build step)

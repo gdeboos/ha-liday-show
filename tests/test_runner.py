@@ -142,6 +142,33 @@ async def test_mqtt_select_then_press_plays(runner):
     assert not runner.status()["playing"]
 
 
+async def test_mqtt_keeps_retrying_after_an_unexpected_error(runner, monkeypatch):
+    import aiomqtt
+    attempts = []
+
+    class Broken:
+        def __init__(self, **kwargs):
+            attempts.append(kwargs["hostname"])
+
+        async def __aenter__(self):
+            if len(attempts) == 1:
+                raise OSError(9, "Bad file descriptor")
+            raise asyncio.CancelledError  # ends the test's run
+
+        async def __aexit__(self, *exc):
+            return False
+
+    async def no_wait(_):
+        pass
+
+    monkeypatch.setattr(aiomqtt, "Client", Broken)
+    monkeypatch.setattr(mqtt.asyncio, "sleep", no_wait)
+    bridge = mqtt.MqttBridge(runner)
+    with pytest.raises(asyncio.CancelledError):
+        await bridge.run({"host": "broker"})
+    assert attempts == ["broker", "broker"]
+
+
 async def test_mqtt_clears_old_entities_once_after_import(runner):
     cfg = runner.storage.config_dir
     bridge = mqtt.MqttBridge(runner)

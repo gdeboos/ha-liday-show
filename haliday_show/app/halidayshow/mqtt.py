@@ -163,6 +163,9 @@ class MqttBridge:
                             t.cancel()
             except aiomqtt.MqttError as e:
                 log.warning("MQTT connection lost (%s); retrying in %ss", e, delay)
+            except Exception:
+                # Anything else would end MQTT for good, leaving the entities unavailable until a restart.
+                log.exception("MQTT stopped unexpectedly; retrying in %ss", delay)
             self.client = None
             await asyncio.sleep(delay)
             delay = min(delay * 2, 300)

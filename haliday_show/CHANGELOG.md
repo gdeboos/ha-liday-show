@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.528
+
+- **Fixed: Home Assistant's HA-liday Show entities could stay unavailable until a restart** if the
+  app's link to your MQTT broker failed in an unexpected way. It now keeps trying to reconnect, as it
+  already did after an ordinary drop.
+- If HA-liday Show ever stops responding (the editor won't load and shows stop), its **Log** now says
+  so after 10 seconds, with details of what it was doing. Please include those lines when you report
+  it on GitHub, so it can be fixed.
+
 ## 0.2.527
 
 - **Fixed: the HA-liday Show integration stopped working after 0.2.526** (*Failed setup, will retry …

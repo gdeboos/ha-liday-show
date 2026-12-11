@@ -21,6 +21,7 @@ warnings are kept in memory only, never written anywhere, and start afresh when 
 | Scan finds no Govee lights | Check **LAN Control** is on for each light in the Govee Home app, and that Home Assistant and the lights are on the same network with multicast allowed. Add the light by IP instead. |
 | Test only turns a Govee light on | Change **Protocol** on the Devices tab and test again. |
 | Only the first part of a Govee light lights up | Some Govee lights only accept a few segments in realtime mode. The 30 m Christmas String Lights 2 (H70C5) stops at 44 bulbs. **Whole light (one colour)** lights the whole string, one colour at a time. Run from a WLED controller, every bulb lights: see [Moving a Govee light to WLED](lights.md#moving-a-govee-light-to-wled). |
+| The editor stops loading a few minutes after starting | Open the app's **Log** and look for *the app has been stuck*. Report a problem on GitHub with those lines included: they show what HA-liday Show was busy with. Restarting the app gets you going again. |
 | A Home Assistant light lags behind the music | They change at most 4 times a second (a switch once a second), so fast effects look steppy. Use fades, colour changes and pulses on them. |
 | A Twinkly light doesn't light | Twinkly support is experimental. Please say what happens on GitHub. |
 | The integration says *Cannot connect to host 127.0.0.1:8099* | Update the integration to 0.2.527 or later in **Settings → Marketplace**, then restart Home Assistant. It then finds the app's new port by itself. |
