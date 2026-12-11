@@ -95,6 +95,13 @@ mode, tested from the packet lab:
     pictures, one per half, or a different kind); only a Bluetooth capture of the app on the H70D1 will
     show what. Not yet tried: the 20 m H70D2, the window sweeps on the icicles.
 
+- **H6811** (480LED Net Lights, a 40 × 12 net): a user's report, issue #574 (Dec 2026), pipx on macOS,
+  firmware wifi 1.06.13 / ble 1.01.33. On Realtime only about 20 of the 40 columns lit; the pattern was
+  right (rainbow across, white bar sweeping) but stopped about halfway. **Segments** 15, 30 and 40 all
+  lit the same half, so like the H70D1 it looks like a fixed window of about half the light. **Whole
+  light** lit the whole net. Since 0.2.530 the model list marks it limited, with a note (no `reach`,
+  as the window was measured in columns and only roughly).
+
 - **H705C** (45 m Permanent Outdoor Lights, 1st gen; not on Govee's LAN list): a user's report, issue
   #566 (Nov 2026), nine strands on the factory controller. On Realtime they only turned on; **Whole
   light (one colour)** worked. Since 0.2.525 the model list marks it limited and starts new H705C lights

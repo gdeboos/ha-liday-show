@@ -1065,6 +1065,8 @@
 {
 "sku": "H6811",
 "name": "480LED Net Lights",
+"status": "limited",
+"note": "Reported to light only about half the net in realtime mode. Whole light (one colour) lights the whole net, one colour at a time.",
 "lan": true
 },
 {
