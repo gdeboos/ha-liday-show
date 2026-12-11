@@ -95,6 +95,11 @@ mode, tested from the packet lab:
     pictures, one per half, or a different kind); only a Bluetooth capture of the app on the H70D1 will
     show what. Not yet tried: the 20 m H70D2, the window sweeps on the icicles.
 
+- **H70C9** (100 m Christmas String Lights 2, two control boxes): a user's report, issue #573 (Dec 2026),
+  running natively on Linux Mint. With 128 segments only about a third of the string responded, though
+  the Govee app controls all of it. Same family as the H70C5, so likely the same realtime window; the
+  exact reach isn't known. Since 0.2.531 the model list marks it limited, with a note.
+
 - **H6811** (480LED Net Lights, a 40 × 12 net): a user's report, issue #574 (Dec 2026), pipx on macOS,
   firmware wifi 1.06.13 / ble 1.01.33. On Realtime only about 20 of the 40 columns lit; the pattern was
   right (rainbow across, white bar sweeping) but stopped about halfway. **Segments** 15, 30 and 40 all
