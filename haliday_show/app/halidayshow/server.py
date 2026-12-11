@@ -27,7 +27,7 @@ from pathlib import Path
 import aiohttp
 from aiohttp import web
 
-from . import __version__, ai, archive, backup, commands, discovery, e131, imagemeta, latespeaker, liveeffects, livemusic, migrate, playlists, preshow, profiles, public, report, scenelib, schedule, seasons, songcopy, songtags, timingtest, twinkly, video, wled
+from . import __version__, ai, archive, backup, commands, discovery, e131, imagemeta, latespeaker, liveeffects, livemusic, migrate, playlists, preshow, profiles, public, report, scenelib, schedule, seasons, songcopy, songtags, timingtest, twinkly, video, watchdog, wled
 from .baked import BakedError, decode
 from .ha import HAError, HomeAssistant
 from .lab import (KINDS as LAB_KINDS, MAX_REPEAT as LAB_MAX_REPEAT, MAX_STEPS as LAB_MAX_STEPS, Lab, LabError,
@@ -4122,6 +4122,8 @@ def make_app(config_dir: Path, media_dir: Path, *, allow_all: bool = False, pass
     app[PRESHOW_RUNNING] = asyncio.Lock()
 
     async def lifecycle(app):
+        stuck = watchdog.Watchdog(asyncio.get_running_loop())
+        stuck.start()
         app[OUTPUT] = Output()
         app[OUTPUT].start()
         app[PLAYER] = Player(app[OUTPUT])
@@ -4166,6 +4168,7 @@ def make_app(config_dir: Path, media_dir: Path, *, allow_all: bool = False, pass
         await app[RUNNER].close()
         await app[OUTPUT].close()
         await app[HA].close()
+        stuck.stop()
 
     app.cleanup_ctx.append(lifecycle)
 
