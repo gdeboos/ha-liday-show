@@ -8,7 +8,8 @@ request, until it's been tried on a real Twinkly.
 ## Saved devices
 
 `"kind": "twinkly"`, `protocol: "twinkly"`, `ip`, `segments` (= LEDs, up to 1000), and
-`flip_second: true` only when **Second string reversed** is ticked (0.2.524). Nothing else is saved: RGB or RGBW and the firmware version are read from the light each time it's claimed.
+`flip_second: true` only when **Second string reversed** is ticked (0.2.524), and `swap_strings: true` only
+when **Strings swapped** is ticked (0.2.529). Nothing else is saved: RGB or RGBW and the firmware version are read from the light each time it's claimed.
 
 ## Setting up (HTTP, port 80)
 
@@ -22,9 +23,11 @@ request, until it's been tried on a real Twinkly.
 - Calls run one at a time in the background (`output.Calls`, shared with HA lights); frames wait until
   the light is in realtime mode. The login is renewed after 3 hours (it lasts about 4).
 
-- With `flip_second`, `GET /xled/v1/led/config` (after login) gives `strings: [{first_led_id, length}]`;
-  every second string (2nd, 4th, …) is flipped just before packets go out, after **Reverse**. If the
-  light doesn't answer, its two halves are used.
+- With `flip_second` or `swap_strings`, `GET /xled/v1/led/config` (after login) gives
+  `strings: [{first_led_id, length}]`. Just before packets go out, after **Reverse**: `swap_strings` puts
+  the strings in the other order (the frame's first LEDs go on the last string), then `flip_second`
+  flips every second string (2nd, 4th, …) where it is wired, so each string keeps its direction either
+  way. If the light doesn't answer, its two halves are used.
 
 ## Frames (UDP 7777)
 
@@ -44,7 +47,9 @@ in, switched to `rt`, sent two v3 fragments a frame with the token, and stopping
 - First real report (issue #565, Nov 2026, a two-string set): stalled part-way through Check segments
   until Home Assistant's own Twinkly integration was disabled (it logs in too, which likely replaces our
   token and drops realtime mode). Once that was off it worked, but the second string counted from the
-  other end, so **Reverse** fixed only one half; hence `flip_second`. Not yet confirmed on their set.
+  other end, so **Reverse** fixed only one half; hence `flip_second`. On 10 Dec they confirmed both
+  strings then ran the right way, but the bottom string (125 LEDs) lit before the top one, hence
+  `swap_strings` (0.2.529).
 
 ## Open questions
 

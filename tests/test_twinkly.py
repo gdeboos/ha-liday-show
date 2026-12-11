@@ -108,6 +108,34 @@ def test_second_string_is_flipped():
     assert twinkly.flip_second(leds(1, 2, 3, 4, 5), [3, 3]) == leds(1, 2, 3, 5, 4)
 
 
+def test_strings_are_swapped():
+    leds = lambda *ns: b"".join(bytes([n, n, n]) for n in ns)
+    assert twinkly.swap_strings(leds(1, 2, 3, 4), [2, 2]) == leds(3, 4, 1, 2)
+    # Unequal strings: the frame's first bulbs fill the last string.
+    assert twinkly.swap_strings(leds(1, 2, 3, 4, 5), [3, 2]) == leds(3, 4, 5, 1, 2)
+    assert twinkly.swap_strings(leds(1, 2, 3, 4, 5, 6), []) == leds(4, 5, 6, 1, 2, 3)
+    # Each string keeps its own direction, so this works with Second string reversed.
+    assert twinkly.flip_second(twinkly.swap_strings(leds(1, 2, 3, 4), [2, 2]), [2, 2]) == leds(3, 4, 2, 1)
+
+
+async def test_strings_swapped_on_the_wire(aiohttp_server, monkeypatch):
+    app, seen = fake_twinkly(leds=4, strings=[2, 2])
+    server = await aiohttp_server(app, host="127.0.0.1")
+    monkeypatch.setattr(twinkly, "HTTP_PORT", server.port)
+    out = output.Output.__new__(output.Output)
+    out.sock, out.devices, out.universes, out._task, out.ha, out.calls = FakeSock(), {}, {}, None, None, set()
+    dev = out.claim("127.0.0.1", 4, protocol="twinkly", swap_strings=True)
+    await asyncio.wait(set(out.calls))
+    assert dev.strings == [2, 2]
+    dev.update(bytes([1, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4, 4]))
+    dev.tick(time.monotonic())
+    (payload, _), = out.sock.sent
+    assert payload[12:] == bytes([3, 3, 3, 4, 4, 4, 1, 1, 1, 2, 2, 2])
+    assert out.claim("127.0.0.1", 4, protocol="twinkly") is not dev
+    out.release("127.0.0.1")
+    await asyncio.wait(set(out.calls))
+
+
 async def test_second_string_reversed_on_the_wire(aiohttp_server, monkeypatch):
     app, seen = fake_twinkly(leds=4, strings=[2, 2])
     server = await aiohttp_server(app, host="127.0.0.1")
@@ -139,12 +167,14 @@ async def test_info_endpoint(aiohttp_client, aiohttp_server, tmp_path, monkeypat
                                                    "protocol": "standard", "gradient": True}])
     d, = await resp.json()
     assert (d["kind"], d["protocol"], d["gradient"]) == ("twinkly", "twinkly", False)
-    assert "flip_second" not in d  # saved only when on
+    assert "flip_second" not in d and "swap_strings" not in d  # saved only when on
     resp = await client.put("/api/devices", json=[{"kind": "twinkly", "ip": "127.0.0.1", "segments": 250,
-                                                   "flip_second": True},
-                                                  {"kind": "wled", "ip": "127.0.0.2", "segments": 10, "flip_second": True}])
+                                                   "flip_second": True, "swap_strings": True},
+                                                  {"kind": "wled", "ip": "127.0.0.2", "segments": 10, "flip_second": True,
+                                                   "swap_strings": True}])
     tw, wl = await resp.json()
     assert tw["flip_second"] is True and "flip_second" not in wl
+    assert tw["swap_strings"] is True and "swap_strings" not in wl
     await fake.close()
     assert (await client.post("/api/twinkly/info", json={"ip": "127.0.0.1"})).status == 502
     assert (await client.post("/api/twinkly/info", json={"ip": "x"})).status == 400
