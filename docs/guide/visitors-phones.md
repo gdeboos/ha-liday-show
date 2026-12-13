@@ -34,6 +34,9 @@ How it works:
   loads quickly over mobile data. The first phone to listen to a song may wait a few seconds while it's
   made. The copies aren't part of your backups. (A Python install needs ffmpeg for this; see
   [With Python](without-home-assistant.md#with-python).)
+- Phones keep the music in time by playing it very slightly faster or slower for a moment. iPhones and
+  iPads can't do that smoothly, so they make small, quick jumps instead; they stay just as close to the
+  lights.
 - On your Wi-Fi the music is usually within a few hundredths of a second of the lights. Over mobile data
   it can be a little further out. Bluetooth headphones and speakers play a little late, as they do with
   any phone.

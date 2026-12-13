@@ -43,12 +43,31 @@ export function target(samples, now) {
 }
 
 // What to do about an error (the phone's song minus where it should be, in seconds):
-// {seek: true} to jump, else {rate} to play at.
-export function steer(err) {
+// {seek: true} to jump, else {rate} to play at. With `speedOk` false the speed is never changed, so a
+// phone that can't take speed changes keeps time with jumps alone.
+export function steer(err, speedOk = true) {
   if (!Number.isFinite(err) || Math.abs(err) > SEEK_S) return { seek: true, rate: 1 };
-  if (Math.abs(err) < CLOSE_S) return { seek: false, rate: 1 };
+  if (!speedOk || Math.abs(err) < CLOSE_S) return { seek: false, rate: 1 };
   const nudge = Math.max(-MAX_NUDGE, Math.min(MAX_NUDGE, err / CATCH_UP_S));
   return { seek: false, rate: 1 - nudge };
+}
+
+// iPhones and iPads (every browser there is Safari underneath) can't take speed changes: just after one,
+// the song's position jumps back or stands still for a moment, so steering saw the phone fall behind,
+// jumped, landed late and jumped again, and the music stopped and started every couple of seconds.
+// Those phones keep time with jumps alone.
+export function isAppleMobile(nav) {
+  if (!nav) return false;
+  const ua = String(nav.userAgent || "");
+  return /iPhone|iPad|iPod/.test(ua) || (nav.platform === "MacIntel" && nav.maxTouchPoints > 1);
+}
+
+// Any other phone that turns out to have the same trouble: after a speed change, the song went back or
+// barely moved while playing. `before` and `after` are {pos (s), at (ms)} readings of the phone's song.
+export function nudgeTrouble(before, after) {
+  const dt = (after.at - before.at) / 1000;
+  if (!(dt >= 0.2) || !Number.isFinite(before.pos) || !Number.isFinite(after.pos)) return false;
+  return after.pos - before.pos < dt * 0.5;
 }
 
 // A jump lands late (the phone takes a moment to start again), so it aims ahead by a lead it learns

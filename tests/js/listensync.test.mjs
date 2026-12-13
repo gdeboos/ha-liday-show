@@ -86,3 +86,44 @@ test("music ahead / behind steps by 0.05 s within a second each way", () => {
   assert.equal(sync.clampNudge("nonsense"), 0);
   assert.equal(sync.clampNudge(null), 0);
 });
+
+test("a phone that can't take speed changes is steered by jumps alone", () => {
+  assert.deepEqual(sync.steer(0.1, false), { seek: false, rate: 1 });
+  assert.deepEqual(sync.steer(-0.29, false), { seek: false, rate: 1 });
+  assert.deepEqual(sync.steer(0.31, false), { seek: true, rate: 1 });
+  assert.deepEqual(sync.steer(NaN, false), { seek: true, rate: 1 });
+  // A phone that holds its pace stays put: no jump while it's within SEEK_S.
+  let err = 0.05, jumps = 0;
+  for (let i = 0; i < 400; i++) {
+    err += 0.0002; // a slightly fast phone clock
+    const move = sync.steer(err, false);
+    if (move.seek) { jumps++; err = 0; }
+  }
+  assert.equal(jumps, 0);
+});
+
+test("iPhones and iPads are spotted, whatever the browser", () => {
+  const iphoneSafari = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1";
+  const iphoneChrome = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/131.0 Mobile/15E148 Safari/604.1";
+  const ipadDesktopMode = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15";
+  const android = "Mozilla/5.0 (Linux; Android 15; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36";
+  assert.equal(sync.isAppleMobile({ userAgent: iphoneSafari }), true);
+  assert.equal(sync.isAppleMobile({ userAgent: iphoneChrome }), true);
+  assert.equal(sync.isAppleMobile({ userAgent: ipadDesktopMode, platform: "MacIntel", maxTouchPoints: 5 }), true);
+  assert.equal(sync.isAppleMobile({ userAgent: ipadDesktopMode, platform: "MacIntel", maxTouchPoints: 0 }), false);
+  assert.equal(sync.isAppleMobile({ userAgent: android }), false);
+  assert.equal(sync.isAppleMobile(undefined), false);
+});
+
+test("a speed change that sends the song back or holds it still is caught", () => {
+  // Readings from an iPhone: after a change to 1.04 the song went back a quarter of a second,
+  // and after others it stood still while playing.
+  assert.equal(sync.nudgeTrouble({ pos: 20.795, at: 26205 }, { pos: 20.547, at: 26457 }), true);
+  assert.equal(sync.nudgeTrouble({ pos: 4.758, at: 9573 }, { pos: 4.758, at: 9826 }), true);
+  // A phone that plays on at the new speed is fine.
+  assert.equal(sync.nudgeTrouble({ pos: 25.919, at: 25953 }, { pos: 26.17, at: 26205 }), false);
+  assert.equal(sync.nudgeTrouble({ pos: 10, at: 0 }, { pos: 10.24, at: 250 }), false);
+  // Too soon to tell, or nonsense: not trouble.
+  assert.equal(sync.nudgeTrouble({ pos: 10, at: 0 }, { pos: 10, at: 100 }), false);
+  assert.equal(sync.nudgeTrouble({ pos: NaN, at: 0 }, { pos: 10, at: 300 }), false);
+});

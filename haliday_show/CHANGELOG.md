@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.532
+
+- **Fixed: on iPhones and iPads, Listen on the visitors' page kept stopping and starting.** The music
+  played for a couple of seconds, went quiet, then carried on, over and over, in Safari and Chrome
+  alike (laptops and Android phones were fine). Those phones now keep the music in time without the
+  small speed changes they can't handle, so it plays smoothly. Any other phone found to have the same
+  trouble switches over by itself.
+
 ## 0.2.531
 
 - **The 100 m Christmas String Lights 2 (H70C9) are now marked as limited.** Someone found that in
