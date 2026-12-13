@@ -1,6 +1,6 @@
 import { bestOn } from "./colours.js";
 import { bare, label as iconLabel } from "./icons.js";
-import { NUDGE_STEP, addSample, clampNudge, learnLead, median, steer, target } from "./listensync.js";
+import { NUDGE_STEP, addSample, clampNudge, isAppleMobile, learnLead, median, nudgeTrouble, steer, target } from "./listensync.js";
 import { MAX_SECONDS, canRecord, fileName, makeRecorder, recClock } from "./record.js";
 
 // The public page: people passing by pick a show and queue it up, and (if you allow it) listen to
@@ -399,6 +399,9 @@ export function makeListener({ code, say, pos, onChange, headers = () => ({}) })
   // Songs loaded ahead, so the next one starts at once: key -> a link to it on the phone.
   const loaded = new Map();
   let loading = null, fastUntil = 0, coming = false, landing = null;
+  // Whether this phone can be kept in time by small speed changes (listensync.js), and where the song
+  // was when the speed last moved off normal, to catch a phone that can't.
+  let canNudge = !isAppleMobile(globalThis.navigator), rateMark = null;
   const passKey = `${PASS_KEY}.${code}`;
   const keptPass = () => { try { return localStorage.getItem(passKey) || ""; } catch { return ""; } };
   const keepPass = (v) => { try { v ? localStorage.setItem(passKey, v) : localStorage.removeItem(passKey); } catch { /* this visit only */ } };
@@ -587,6 +590,7 @@ export function makeListener({ code, say, pos, onChange, headers = () => ({}) })
     seekedAt = performance.now();
     learning = true;
     errs = [];
+    rateMark = null;
     audio.playbackRate = 1;
     if (audio.paused) play();
   }
@@ -598,13 +602,25 @@ export function makeListener({ code, say, pos, onChange, headers = () => ({}) })
     if (t === null) return;
     const fast = now < fastUntil; // a song just starting: put it right sooner
     if (landing || now - seekedAt < (fast ? 400 : 1000)) return; // let a jump settle first
+    if (rateMark && now - rateMark.at >= 200) {
+      if (nudgeTrouble(rateMark, { pos: audio.currentTime, at: now })) {
+        canNudge = false;
+        audio.playbackRate = 1;
+        errs = [];
+      }
+      rateMark = null;
+      if (!canNudge) return;
+    }
     errs = [...errs, audio.currentTime - (t + ahead())].slice(-8);
     if (errs.length < (fast ? 2 : 4)) return;
     const err = median(errs);
     if (learning) { lead = learnLead(lead, err); learning = false; }
-    const move = steer(err);
+    const move = steer(err, canNudge);
     if (move.seek) seekTo();
-    else if (audio.playbackRate !== move.rate) audio.playbackRate = move.rate;
+    else if (audio.playbackRate !== move.rate) {
+      audio.playbackRate = move.rate;
+      rateMark = move.rate === 1 ? null : { pos: audio.currentTime, at: now };
+    }
   }
 
   audio.addEventListener("ended", () => { if (me.on) set("idle"); });
