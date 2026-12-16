@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { controllerId, nextFirstLed, overlapping } from "../../haliday_show/app/halidayshow/static/js/controllers.js";
+import { controllerId, ipOk, nextFirstLed, overlapping } from "../../haliday_show/app/halidayshow/static/js/controllers.js";
 
 const light = (id, ip, first, segments, kind = "ddp") => ({ id, ip, first, segments, kind });
 
@@ -25,6 +25,19 @@ test("lights sharing a controller's LEDs are spotted", () => {
 test("each controller light gets its own id", () => {
   assert.equal(controllerId([], "10.0.0.5"), "ddp-10.0.0.5");
   assert.equal(controllerId([{ id: "ddp-10.0.0.5" }, { id: "ddp-10.0.0.5-2" }], "10.0.0.5"), "ddp-10.0.0.5-3");
+});
+
+test("an ip may name a DDP controller's port, and no other kind's", () => {
+  assert.equal(ipOk("10.0.0.5", "ddp"), true);
+  assert.equal(ipOk("10.0.0.5:4049", "ddp"), true);
+  assert.equal(ipOk("10.0.0.5:4049", "wled"), false);
+  assert.equal(ipOk("10.0.0.5:4049", "e131"), false);
+  assert.equal(ipOk("10.0.0.5:4049", "govee"), false);
+  assert.equal(ipOk("10.0.0.5:0", "ddp"), false);
+  assert.equal(ipOk("10.0.0.5:99999", "ddp"), false);
+  assert.equal(ipOk("10.0.0.5:x", "ddp"), false);
+  assert.equal(ipOk("10.0.0.5:4048:9", "ddp"), false);
+  assert.equal(ipOk("nope", "ddp"), false);
 });
 
 test("E1.31 lights run on from universe to universe", async () => {

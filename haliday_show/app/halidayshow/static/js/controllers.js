@@ -46,3 +46,11 @@ export function controllerId(devices, ip, kind = "ddp") {
   for (let n = 2; devices.some((d) => d.id === id); n++) id = `${base}-${n}`;
   return id;
 }
+
+// Whether `ip` is somewhere to send to: any light takes a plain IPv4 address, and a DDP controller
+// may also name its port, for a box running several DDP instances on different ports.
+export function ipOk(ip, kind) {
+  const [host, port, extra] = ip.split(":");
+  if (extra !== undefined || !/^\d{1,3}(\.\d{1,3}){3}$/.test(host)) return false;
+  return port === undefined || (kind === "ddp" && +port >= 1 && +port <= 65535);
+}

@@ -732,15 +732,22 @@ def _clean_prop_face(face, bits: list) -> dict | None:
 def _clean_device(d: dict) -> dict:
     """A device with no IP is planned: it has tracks in shows but nothing to send to yet."""
     ip = str(d.get("ip") or "").strip()
-    try:
-        if ip:
-            ipaddress.IPv4Address(ip)
-        segments = int(d.get("segments", 15))
-    except (TypeError, ValueError) as e:
-        raise web.HTTPBadRequest(text=f"bad device: {e}")
     # Saved before WLED existed (say, restored from an old backup), a device has no kind: it's a Govee
     # light. Start-up fills these in (migrate.fill_device_kinds).
     kind = d.get("kind") if d.get("kind") in KINDS else "govee"
+    try:
+        if ip:
+            host, _, port = ip.partition(":")
+            # A DDP controller can run several DDP instances on different ports, so its ip may name one.
+            if kind == "ddp" and port:
+                ipaddress.IPv4Address(host)
+                if not 1 <= int(port) <= 65535:
+                    raise ValueError(f"port {port} out of range")
+            else:
+                ipaddress.IPv4Address(ip)
+        segments = int(d.get("segments", 15))
+    except (TypeError, ValueError) as e:
+        raise web.HTTPBadRequest(text=f"bad device: {e}")
     entity = ""
     if kind == "ha":
         # A Home Assistant light or switch: no IP, one segment. No entity yet is a planned one.

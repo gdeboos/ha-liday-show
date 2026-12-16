@@ -25,6 +25,13 @@ DDP_MAX_DATA = 480 * 3  # 480 LEDs a packet keeps each one well inside a normal 
 MAX_PARTS = 32  # matches server.MAX_PARTS
 
 
+def ddp_target(ip: str) -> tuple[str, int]:
+    """Where DDP frames go, from a saved ip: "host", or "host:port" for a controller running several
+    DDP instances on different ports (each drives its own LEDs). No port is the usual one, 4048."""
+    host, _, port = ip.partition(":")
+    return (host, int(port)) if port.isdigit() else (ip, DDP_PORT)
+
+
 def ddp_packets(rgb: bytes, sequence: int, start: int = 0) -> list[bytes]:
     """One frame as DDP packets. `sequence` is 1-15; receivers use it to drop stale packets. `start` is
     the byte the frame begins at on the receiver, for a controller with several strings on one IP."""

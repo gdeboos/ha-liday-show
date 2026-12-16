@@ -9,6 +9,10 @@ They use the same sender as WLED (`wled.ddp_packets`, `output.DdpDevice`); the p
 `"kind": "ddp"`, `protocol: "ddp"`, `ip`, `segments` (= LEDs, up to 1000) and `first` (the light's first
 LED on the controller, 1-based, default 1, up to 100000). `first` is only stored for this kind.
 
+`ip` may name the controller's DDP port, `host:port`: some controllers run several DDP instances on
+different ports, each driving its own LEDs (issue #581). No port is the usual one, 4048
+(`wled.ddp_target` reads it, `server._clean_device` accepts it for this kind only).
+
 There's no API to ask, so the user types the LED count (**LEDs** next to **Add by IP**) and checks it
 with **Test**.
 

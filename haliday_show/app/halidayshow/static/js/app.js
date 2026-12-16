@@ -24,7 +24,7 @@ import { lookChoices, reactForm, reactOf } from "./reactui.js";
 import { canBasic, toBasic, wledSegmentPart } from "./housescenes.js";
 import { wledEffectChoices, wledPaletteChoices } from "./wledchoices.js";
 import { wledPaletteColours } from "./wled-effects/index.js";
-import { controllerId, nextFirstLed, nextUniverse, overlapping } from "./controllers.js";
+import { controllerId, ipOk, nextFirstLed, nextUniverse, overlapping } from "./controllers.js";
 import { partsFrame } from "./devicetest.js";
 import { asShown, isSlow } from "./lightspeed.js";
 import { LAB_TEMPLATES, flagSweep, modeSweep, startSweep, sweepWindow, windowSweep } from "./labtemplates.js";
@@ -1677,10 +1677,12 @@ function lightFields(d) {
     const cell = (child, label, hint) => out.push({ child, label, hint });
     cell(input("text", "name", { size: 20 }), "Name");
     const ip = document.createElement("input");
-    Object.assign(ip, { value: d.ip, placeholder: "Not linked yet", size: 13, title: "The light's IP address. Leave blank for a planned light." });
+    Object.assign(ip, { value: d.ip, placeholder: "Not linked yet", size: 13,
+      title: d.kind === "ddp" ? "The controller's IP address, with its DDP port after a colon if that isn't 4048, like 192.168.1.50:4049. Leave blank for a planned light."
+                              : "The light's IP address. Leave blank for a planned light." });
     ip.addEventListener("change", () => {
       const v = ip.value.trim();
-      if (v && !/^\d{1,3}(\.\d{1,3}){3}$/.test(v)) { status("That isn't an IP address", "hint"); ip.value = d.ip; return; }
+      if (v && !ipOk(v, d.kind)) { status("That isn't an IP address", "hint"); ip.value = d.ip; return; }
       // A WLED light may be one segment of a WLED driving several strings: ask which.
       if (isWled(d) && v && v !== d.ip) { linkWled(d, v).then((ok) => { if (!ok) ip.value = d.ip; }); return; }
       d.ip = v;
@@ -3211,7 +3213,7 @@ const ADD_KINDS = {
   wled: { title: "WLED strip", ip: true,
     help: "Scan for it, or type its IP (it's on the WLED app's <b>Info</b> page). Its name and LEDs are filled in for you, and any segments you've set up in WLED become its <b>parts</b>." },
   ddp: { title: "Pixel controller (DDP)", ip: true, leds: true,
-    help: "Falcon Player, ESPixelStick, ESPHome, Tasmota or an ESP32: turn on DDP in the controller's settings if it has a switch for it. Add each string separately; the next one on the same controller starts just after the last." },
+    help: "Falcon Player, ESPixelStick, ESPHome, Tasmota or an ESP32: turn on DDP in the controller's settings if it has a switch for it. Add each string separately; the next one on the same controller starts just after the last. A controller running several DDP instances on different ports takes its port after the IP, like 192.168.1.50:4049." },
   e131: { title: "Pixel controller (E1.31)", ip: true, leds: true,
     help: "Set the controller to take E1.31 (sACN) as <b>unicast</b>. Add each string separately; the next one starts just after the last, and you can change its <b>universe</b> and <b>channel</b> in its row." },
   ha: { title: "Home Assistant light or switch", entity: true,
@@ -3265,7 +3267,9 @@ async function addLightNow() {
   const go = $("add-go");
   $("add-error").hidden = true;
   try {
-    if (k.ip && !/^\d{1,3}(\.\d{1,3}){3}$/.test(ip)) throw new Error("Type the light's IP address, like 192.168.1.50");
+    if (k.ip && !ipOk(ip, addFlow.kind))
+      throw new Error(addFlow.kind === "ddp" ? "Type the controller's IP address, like 192.168.1.50 or 192.168.1.50:4048"
+                                             : "Type the light's IP address, like 192.168.1.50");
     go.disabled = true;
     go.textContent = "Adding…";
     const said = await {

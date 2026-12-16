@@ -144,6 +144,21 @@ async def test_devices_round_trip_and_validation(client):
     assert resp.status == 400 and (await resp.text()).startswith("Pillars: segments must be 1-255")
 
 
+async def test_ddp_controller_can_name_a_custom_port(client):
+    # A box running several DDP instances on different ports: its ip names the one to use.
+    resp = await client.put("/api/devices", json=[{"kind": "ddp", "ip": "192.168.1.9:4049", "name": "Pixels",
+                                                   "segments": 100}])
+    assert resp.status == 200
+    assert (await resp.json())[0]["ip"] == "192.168.1.9:4049"
+    for bad in ("192.168.1.9:0", "192.168.1.9:99999", "192.168.1.9:x", "192.168.1.9:4048:9", "192.168.1.9:"):
+        put = {"kind": "ddp", "ip": bad, "segments": 100}
+        assert (await client.put("/api/devices", json=[put])).status == 400
+    # The other kinds are plain IPs: their other traffic (and every other protocol) has its own port.
+    for kind in ("govee", "wled", "e131", "twinkly"):
+        put = {"kind": kind, "ip": "192.168.1.9:4049", "segments": 10}
+        assert (await client.put("/api/devices", json=[put])).status == 400
+
+
 async def test_device_parts_validation(client):
     roof = {"ip": "192.168.1.60", "name": "Roof", "segments": 60}
     parts = [{"id": "side", "name": "Side", "from": 24, "to": 40}, {"id": "front", "name": "Front roof", "from": 3, "to": 23}]

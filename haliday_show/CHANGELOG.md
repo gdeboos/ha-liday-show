@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.532
+
+- **Pixel controllers (DDP) can use a custom port.** Some controllers run several DDP instances on
+  different ports, so one box drives several strings. Where you type the controller's IP, add the port
+  after it, like `192.168.1.50:4049`. Each port drives its own lights from their first LED.
+
 ## 0.2.531
 
 - **The 100 m Christmas String Lights 2 (H70C9) are now marked as limited.** Someone found that in
