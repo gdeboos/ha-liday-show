@@ -221,6 +221,10 @@ light starts in the controller's LED order, so you can set it to match how you'v
 lights on one controller share LEDs, their line says *Shares LEDs with…*. You can also add the whole
 controller as one long light and split it into **parts** instead.
 
+A controller that runs several DDP instances on different ports — some do, so one box can drive more
+strings — takes the port after the IP, like `192.168.1.50:4049`. Each port drives its own lights from
+their own first LED.
+
 To plan one before it arrives, pick **Plan a light**, choose **Pixel controller (DDP)** as the **Kind
 of light** and set **LEDs** to how many are on the string.
 

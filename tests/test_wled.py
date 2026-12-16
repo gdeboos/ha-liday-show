@@ -53,6 +53,24 @@ def test_wled_light_streams_frames_over_ddp():
     assert len(sock.sent) == 2
 
 
+def test_ddp_target_takes_a_custom_port():
+    assert wled.ddp_target("10.0.0.5") == ("10.0.0.5", wled.DDP_PORT)
+    assert wled.ddp_target("10.0.0.5:4049") == ("10.0.0.5", 4049)
+
+
+def test_ddp_frames_go_to_a_controller_s_custom_port():
+    # A controller running several DDP instances on different ports: its ip names the one to use.
+    sock = FakeSock()
+    out = output.Output.__new__(output.Output)
+    out.sock, out.devices, out._task = sock, {}, None
+    dev = out.claim("10.0.0.9:4049", 2, protocol="ddp")
+    dev.update(b"\xff\x00\x00\x00\xff\x00")
+    dev.tick(time.monotonic())
+    (payload, addr), = sock.sent
+    assert addr == ("10.0.0.9", 4049)
+    out.release("10.0.0.9:4049")
+
+
 def test_ddp_frames_can_start_part_way_along_a_controller():
     first, = wled.ddp_packets(b"\x01\x02\x03", 1, start=300)
     assert int.from_bytes(first[4:8], "big") == 300

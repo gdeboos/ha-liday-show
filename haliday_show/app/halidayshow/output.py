@@ -13,7 +13,7 @@ import time
 
 from .protocol import CMD_PORT, average, colorwc_msg, razer_colors, razer_enable, razer_msg, wrap
 from . import e131, twinkly
-from .wled import DDP_PORT, ddp_packets
+from .wled import ddp_packets, ddp_target
 
 log = logging.getLogger(__name__)
 
@@ -134,12 +134,14 @@ def address(d: dict) -> str:
 
 class DdpDevice(OutputDevice):
     """A light sent each frame over DDP: WLED, or a pixel controller (FPP, ESPixelStick, ESPHome...).
-    There's no mode to switch on or off: the receiver shows frames as they arrive and goes back to
-    what it was doing a little after they stop."""
+    The ip may name the controller's DDP port, "host:port", when it runs several instances on
+    different ports, each driving its own lights. There's no mode to switch on or off: the receiver
+    shows frames as they arrive and goes back to what it was doing a little after they stop."""
 
     def __init__(self, ip: str, *args, **kwargs):
         ip, _, first = ip.partition("#")
         super().__init__(ip, *args, **kwargs)
+        self.host, self.port = ddp_target(ip)
         self.start = (int(first or 1) - 1) * 3  # byte offset of the light's first LED
         self.realtime = False
         self.keepalive = WLED_RESEND_S
@@ -147,7 +149,7 @@ class DdpDevice(OutputDevice):
 
     def _send(self, payload: bytes):
         try:
-            self.sock.sendto(payload, (self.ip, DDP_PORT))
+            self.sock.sendto(payload, (self.host, self.port))
         except OSError as e:
             log.debug("[%s] send failed: %s", self.ip, e)
 
